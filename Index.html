@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b16">
+<title>JARVIS — Personal AI Interface</title>
+<style>
+:root{--bg:#050b16;--panel:rgba(10,25,46,.78);--line:rgba(63,190,255,.22);--cyan:#5edbff;--blue:#328bff;--muted:#8ba9c5;--white:#eaf7ff;--green:#65e6bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 30%,#102b49 0,#071426 38%,#030812 80%);color:var(--white);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(85,185,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(85,185,255,.035) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+header{height:76px;padding:14px clamp(16px,4vw,44px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(3,10,20,.65);backdrop-filter:blur(16px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;letter-spacing:.2em;font-weight:800}.brand-mark{width:38px;height:38px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;color:var(--cyan);box-shadow:0 0 20px #2aaaff55,inset 0 0 14px #2aaaff33;font-size:20px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.28em;font-weight:500}.status{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:11px;letter-spacing:.14em}.dot{width:7px;height:7px;border-radius:50%;background:#f4bd58;box-shadow:0 0 10px #f4bd58}
+main{max-width:1300px;margin:auto;padding:26px clamp(14px,3vw,34px) 44px}.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.24em}.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:190px minmax(280px,1fr) 245px;gap:16px}.panel{background:linear-gradient(145deg,rgba(12,31,55,.88),rgba(5,15,29,.83));border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px #0005,inset 0 1px #ffffff08}
+.nav{padding:15px 10px}.section-label{font-size:9px;letter-spacing:.2em;color:#7293b2;padding:7px 10px 12px}.nav button{display:flex;align-items:center;gap:11px;width:100%;background:transparent;border:1px solid transparent;color:#a9c1d8;padding:12px 10px;border-radius:9px;text-align:left;font-size:13px;margin:3px 0;cursor:pointer}.nav button.active,.nav button:hover{background:#12345288;border-color:#3bbfff38;color:var(--cyan)}.nav .ico{width:20px;text-align:center;font-size:16px}
+.core-panel{min-height:580px;padding:20px;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}.core-panel:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:#138bff0b;filter:blur(30px);top:55px;pointer-events:none}
+.core-title{align-self:stretch;display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.18em;z-index:1}.core{width:min(58vw,290px);height:min(58vw,290px);max-width:290px;max-height:290px;min-width:205px;min-height:205px;margin:35px auto 20px;position:relative;display:grid;place-items:center;z-index:1}
+.ring{position:absolute;border-radius:50%;border:1px solid #4ccfff66;inset:0;box-shadow:0 0 22px #1c9fff20,inset 0 0 22px #1c9fff13}.ring.r2{inset:13px;border-style:dashed;border-color:#4ccfff8a;animation:spin 28s linear infinite}.ring.r3{inset:29px;border:2px solid transparent;border-top-color:#54d8ff;border-bottom-color:#277bff;animation:spin 8s linear infinite reverse}.ring.r4{inset:47px;border-color:#338bff66;box-shadow:0 0 36px #168bff38,inset 0 0 30px #168bff22}
+.core-center{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#62e4ff 0,#138dce 16%,#07518a 42%,#071c38 72%);box-shadow:0 0 22px #36caff,0 0 65px #168bff88,inset 0 0 22px #b5f4ff99;display:grid;place-items:center;color:white;font-weight:800;letter-spacing:.15em;text-shadow:0 0 12px white}
+.core-center:after{content:"";position:absolute;width:144px;height:144px;border:1px solid #75e7ff55;border-radius:50%;animation:pulse 3s ease-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.listening .ring.r2{animation-duration:5s}.listening .core-center{box-shadow:0 0 30px #36caff,0 0 90px #168bffcc,inset 0 0 22px white}
+.assistant-state{text-align:center;z-index:1}.assistant-state strong{display:block;letter-spacing:.22em;font-size:13px}.assistant-state span{color:var(--muted);font-size:11px}
+.controls{display:flex;gap:10px;margin:18px 0 16px;z-index:1;flex-wrap:wrap;justify-content:center}.btn{border:1px solid #4dcfff88;background:linear-gradient(135deg,#11649b,#10335d);color:white;border-radius:9px;padding:12px 17px;font-weight:650;letter-spacing:.06em;cursor:pointer;min-height:44px}.btn.secondary{background:#091a2c;border-color:#2c5879;color:#b9d8ee}.btn:active{transform:scale(.98)}.note{color:#7898b5;font-size:10px;text-align:center;z-index:1}
+.chat{width:100%;margin-top:auto;z-index:1}.chat-head{display:flex;justify-content:space-between;color:#8fb4d1;font-size:10px;letter-spacing:.15em;padding:10px 2px;border-top:1px solid var(--line)}.messages{height:105px;overflow:auto;padding:4px 2px 8px;font-size:12px;color:#bfd6e9}.msg{margin:5px 0}.msg b{color:var(--cyan);font-size:10px;letter-spacing:.08em;margin-right:6px}.entry{display:flex;gap:8px}.entry input{flex:1;min-width:0;background:#061426;border:1px solid #285476;border-radius:8px;color:white;padding:12px;font-size:14px;outline:none}.entry input:focus{border-color:var(--cyan)}
+.side{padding:17px}.side h3{font-size:10px;letter-spacing:.18em;color:#91b4d1;font-weight:600;margin:2px 0 15px}.metric{padding:12px 0;border-bottom:1px solid #173650}.metric:last-child{border:0}.metric-top{display:flex;justify-content:space-between;font-size:12px}.metric small{display:block;color:#7898b5;font-size:10px;margin-top:4px}.pill{font-size:9px;color:#f3c36c;border:1px solid #a8783566;padding:3px 6px;border-radius:20px;letter-spacing:.08em}.pill.off{color:#ffb8a9;border-color:#a85c4c66}
+.footer{margin-top:16px;padding:13px 16px;display:flex;gap:10px;align-items:center;color:#8eacc5;font-size:11px}.footer .warn{color:#f0c16d;font-size:16px}
+@media(max-width:900px){.layout{grid-template-columns:1fr 220px}.nav{grid-column:1/-1;display:flex;align-items:center;gap:4px;overflow:auto;padding:8px}.nav .section-label{display:none}.nav button{white-space:nowrap;width:auto;padding:9px 12px}.core-panel{min-height:590px}}
+@media(max-width:620px){header{height:66px}.brand{font-size:13px}.status{font-size:9px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.side h3{grid-column:1/-1}.core-panel{min-height:570px}.core{margin:25px auto 16px}.footer{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="brand-mark">✧</div><div>J.A.R.V.I.S.<small>PERSONAL INTELLIGENCE SYSTEM</small></div></div>
+  <div class="status"><span class="dot"></span><span>DEMO MODE · BACKEND OFFLINE</span></div>
+</header>
+<main>
+  <div class="topline"><div class="eyebrow">SYSTEM OVERVIEW / 01</div><div class="clock" id="clock">--:--:--</div></div>
+  <div class="layout">
+    <nav class="panel nav">
+      <div class="section-label">INTERFACE</div>
+      <button class="active" data-tab="Overview"><span class="ico">⌂</span>Overview</button>
+      <button data-tab="Voice"><span class="ico">◖</span>Voice</button>
+      <button data-tab="Memory"><span class="ico">▤</span>Memory</button>
+      <button data-tab="Research"><span class="ico">⌕</span>Research</button>
+      <button data-tab="System"><span class="ico">⚙</span>System</button>
+    </nav>
+    <section class="panel core-panel" id="corePanel">
+      <div class="core-title"><span>NEURAL INTERFACE</span><span>CORE / 001</span></div>
+      <div class="core" id="core">
+        <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div>
+        <div class="core-center">J.A.R.V.I.S.</div>
+      </div>
+      <div class="assistant-state"><strong id="stateTitle">SYSTEM STANDBY</strong><span id="stateSub">Awaiting your instruction</span></div>
+      <div class="controls">
+        <button class="btn" id="voiceBtn">◉ &nbsp; VOICE INPUT</button>
+        <button class="btn secondary" id="speakBtn">▶ &nbsp; TEST VOICE</button>
+      </div>
+      <div class="note" id="voiceNote">Voice input depends on browser support. No microphone is active until you tap Voice Input.</div>
+      <div class="chat">
+        <div class="chat-head"><span>COMMUNICATION CHANNEL</span><span>LOCAL DEMO</span></div>
+        <div class="messages" id="messages" aria-live="polite"><div class="msg"><b>JARVIS</b> Good day. Interface systems are online. The OpenJarvis brain is not connected yet.</div></div>
+        <form class="entry" id="chatForm"><input id="chatInput" placeholder="Enter a command..." autocomplete="off" aria-label="Enter a message"><button class="btn" type="submit">SEND</button></form>
+      </div>
+    </section>
+    <aside class="panel side">
+      <h3>SUBSYSTEM DIAGNOSTICS</h3>
+      <div class="metric"><div class="metric-top"><span>AI ENGINE</span><span class="pill off">OFFLINE</span></div><small>OpenJarvis not connected</small></div>
+      <div class="metric"><div class="metric-top"><span>MICROPHONE</span><span class="pill">STANDBY</span></div><small>Only activates after your tap</small></div>
+      <div class="metric"><div class="metric-top"><span>MEMORY</span><span class="pill off">LOCAL DEMO</span></div><small>No persistent memory configured</small></div>
+      <div class="metric"><div class="metric-top"><span>DEVICE CONTROL</span><span class="pill off">DISABLED</span></div><small>No iPad controls connected</small></div>
+      <div class="metric"><div class="metric-top"><span>NETWORK</span><span class="pill">BROWSER</span></div><small>This interface runs in your browser</small></div>
+    </aside>
+  </div>
+  <div class="panel footer"><span class="warn">⚠</span><span><b>DEMO BUILD:</b> This is the first standalone interface. Chat replies are simulated. OpenJarvis, persistent memory, live research and computer control are not connected.</span></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), messages=$('#messages'), panel=$('#corePanel');
+function addMessage(who,text){const d=document.createElement('div');d.className='msg';const b=document.createElement('b');b.textContent=who;d.append(b,document.createTextNode(' '+text));messages.append(d);messages.scrollTop=messages.scrollHeight}
+function reply(q){let a='I received your message. My OpenJarvis AI engine is not connected yet, so this is a local interface demo.';const t=q.toLowerCase();if(t.includes('hello')||t.includes('hi'))a='Hello. JARVIS interface is operational. My full AI brain is awaiting connection.';else if(t.includes('time'))a='The current device time is '+new Date().toLocaleTimeString()+'.';else if(t.includes('who are you'))a='I am JARVIS, your personal assistant interface. The AI backend will be connected in a later phase.';else if(t.includes('research'))a='Research mode is planned, but live web search is not connected in this demo.';else if(t.includes('remember'))a='Persistent memory is not configured yet. I will not claim to remember this after you close the page.';addMessage('JARVIS',a)}
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#chatInput').value.trim();if(!v)return;addMessage('YOU',v);$('#chatInput').value='';setTimeout(()=>reply(v),350)});
+$('#speakBtn').addEventListener('click',()=>{if(!('speechSynthesis'in window)){addMessage('SYSTEM','Speech output is not supported in this browser.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('JARVIS interface online. OpenJarvis brain is not connected yet.');u.rate=.92;speechSynthesis.speak(u);$('#stateTitle').textContent='VOICE OUTPUT';$('#stateSub').textContent='Speaking a demo response';u.onend=()=>{$('#stateTitle').textContent='SYSTEM STANDBY';$('#stateSub').textContent='Awaiting your instruction'}});
+let recognition=null;const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#voiceBtn').addEventListener('click',()=>{if(!SpeechRecognition){$('#voiceNote').textContent='Speech recognition is not available in this browser. Please use the text box; voice output may still work.';return}if(recognition){recognition.stop();return}recognition=new SpeechRecognition();recognition.lang='en-IN';recognition.interimResults=false;recognition.onstart=()=>{panel.classList.add('listening');$('#stateTitle').textContent='LISTENING';$('#stateSub').textContent='Speak now'};recognition.onresult=e=>{const v=e.results[0][0].transcript;$('#chatInput').value=v;addMessage('YOU',v);reply(v)};recognition.onerror=e=>{$('#voiceNote').textContent='Voice input error: '+e.error+'. You can still type a message.'};recognition.onend=()=>{panel.classList.remove('listening');$('#stateTitle').textContent='SYSTEM STANDBY';$('#stateSub').textContent='Awaiting your instruction';recognition=null};recognition.start()});
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const tab=b.dataset.tab;$('.eyebrow').textContent='SYSTEM / '+tab.toUpperCase();if(tab!=='Overview')addMessage('SYSTEM',tab+' panel selected. This section will be connected in a later development phase.')}));
+function tick(){$('#clock').textContent=new Date().toLocaleTimeString()}tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
